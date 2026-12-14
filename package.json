@@ -1,0 +1,14 @@
+{
+  "name": "soundcloud-android-rpc",
+  "version": "0.1.0",
+  "description": "Lightweight SoundCloud Discord Rich Presence for Android (Termux) — works without opening the Discord app",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test-rpc": "node src/cli.js test",
+    "watch": "node src/cli.js watch",
+    "play": "node src/cli.js play"
+  }
+}
