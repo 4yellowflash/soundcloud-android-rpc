@@ -116,14 +116,16 @@ export async function runWatchMode(rpc, { pollIntervalMs = 1500, debug = false }
 
         if (!state || state.sig !== sig) {
           // New track detected
+          const wasPaused = Boolean(state?.isPaused);
           const meta = await lookupSoundCloudTrack(track.title, track.artist, { debug });
           const durationMs = meta?.durationMs || 0;
           const artUrl = meta?.artUrl || "";
 
           // If the notification timestamp is already older than the song's duration,
-          // the track was left paused before watch mode started.
+          // or if playback was already paused when switching tracks, stay paused.
           const ageMs = track.whenMs ? Math.max(0, now - track.whenMs) : 0;
           const alreadyStale = durationMs > 0 && ageMs > durationMs + 5000;
+          const startPaused = wasPaused || alreadyStale;
 
           state = {
             sig,
@@ -132,11 +134,11 @@ export async function runWatchMode(rpc, { pollIntervalMs = 1500, debug = false }
             artUrl,
             durationMs,
             lastWhen: track.when,
-            isPaused: alreadyStale,
+            isPaused: startPaused,
             trackStartedAt:
               track.whenMs && ageMs < (durationMs || 600_000) ? track.whenMs : now,
             elapsedBeforePauseMs: 0,
-            pausedAtMs: alreadyStale ? track.whenMs || now : 0,
+            pausedAtMs: startPaused ? (wasPaused ? now : track.whenMs || now) : 0,
           };
 
           await pushState();
