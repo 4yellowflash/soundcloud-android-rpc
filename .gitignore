@@ -1,3 +1,4 @@
 .env
+.sc-client-id
 node_modules/
 *.log
